@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Kanna - 人设与设置</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .settings-form { display: flex; flex-direction: column; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        label { color: var(--text-secondary); font-size: 0.9em; }
+        input, textarea { background-color: #1e1e1e; color: #fff; border: 1px solid #444; padding: 10px; border-radius: 5px; font-family: inherit; }
+        textarea { height: 200px; resize: vertical; }
+        button { background-color: var(--accent-color); color: #000; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; align-self: flex-start; }
+        button:hover { background-color: #a35bfa; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🌙 栞那计划</h2>
+        <ul>
+            <li><a href="/">仪表盘</a></li>
+            <li><a href="/memory">记忆管理</a></li>
+            <li class="active"><a href="/settings">人设与设置</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>人设与系统设置</h1>
+            <div class="status-badge" style="background-color: var(--accent-color);">配置中心</div>
+        </header>
+
+        <div class="cards-container" style="flex-direction: column;">
+            <div class="card">
+                <h3>🎭 扮演 AI (大脑B) 设定与参数</h3>
+                <form class="settings-form" id="config-form">
+
+                    <div class="form-group">
+                        <label>System Prompt (系统提示词)：</label>
+                        <textarea id="ai-prompt">{{ current_prompt }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label> 主人 QQ 号 (Master QQ)：</label>
+                        <input type="number" id="master-qq" value="{{ master_qq }}" placeholder="请输入你要绑定的 QQ 号">
+                        <p style="font-size: 0.8em; color: #888; margin-top: 5px;">Kanna只会听从这个 QQ 号的指令，并主动向这个 QQ 汇报。</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>大模型接口地址 (Base URL)：</label>
+                        <input type="text" id="base-url" value="{{ base_url }}" placeholder="例如: https://api.deepseek.com/v1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>大模型名称 (Model)：</label>
+                        <input type="text" id="ai-model" value="{{ model }}" placeholder="例如: deepseek-chat 或 glm-4">
+                    </div>
+
+                    <div class="form-group">
+                        <label>大模型 API Key：</label>
+                        <input type="password" id="api-key" value="{{ api_key }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>主动聊天检查频率 (分钟)：</label>
+                        <input type="number" id="check-interval" value="{{ interval }}">
+                    </div>
+
+                    <div class="form-group" style="margin-top: 10px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+                        <label style="display: flex; align-items: center; gap: 10px; font-weight: bold; color: #bd93f9; cursor: pointer;">
+                            <input type="checkbox" id="random-mode" style="width: 18px; height: 18px;" {% if random_mode %}checked{% endif %}>
+                            🎲 开启随机时间模式
+                        </label>
+                        <p style="font-size: 0.8em; color: #888; margin-top: 5px;">开启后，固定检查频率将失效。栞那会在你设定的时间范围内，随机决定下一次找你的时间。</p>
+
+                        <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                            <label>随机范围：</label>
+                            <input type="number" id="random-min" value="{{ random_min }}" style="width: 80px;">
+                            <span>分钟&nbsp;&nbsp;至</span>
+                            <input type="number" id="random-max" value="{{ random_max }}" style="width: 80px;">
+                            <span>分钟</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveSettings()">💾 保存所有配置</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function saveSettings() {
+            const btn = document.querySelector('button');
+            btn.innerText = "保存中...";
+
+            const payload = {
+                master_qq: parseInt(document.getElementById('master-qq').value) || 0,
+                prompt: document.getElementById('ai-prompt').value,
+                base_url: document.getElementById('base-url').value,
+                model: document.getElementById('ai-model').value,
+                api_key: document.getElementById('api-key').value,
+                interval: parseInt(document.getElementById('check-interval').value),
+                random_mode: document.getElementById('random-mode').checked,
+                random_min: parseInt(document.getElementById('random-min').value),
+                random_max: parseInt(document.getElementById('random-max').value)
+            };
+
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                alert(result.message);
+            } catch (err) {
+                alert("保存失败，请检查终端报错。");
+            } finally {
+                btn.innerText = "💾 保存所有配置";
+            }
+        }
+    </script>
+</body>
+</html>

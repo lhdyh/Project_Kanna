@@ -1,0 +1,12 @@
+ai:
+  api_key: YOUR_API_KEY_HERE
+  base_url: https://api.example.com/v1
+  model: gpt-4o
+bot:
+  master_qq: 123456789
+  ws_url: ws://127.0.0.1:3001
+scheduler:
+  check_interval_minutes: 5
+  random_max: 30
+  random_min: 5
+  random_mode: false

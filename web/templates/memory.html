@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Kanna - 记忆管理</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .chat-container { background-color: var(--card-bg); border-radius: 10px; padding: 20px; height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .chat-msg { max-width: 70%; padding: 12px 16px; border-radius: 8px; position: relative; }
+        .msg-time { font-size: 0.75em; color: #888; margin-bottom: 5px; display: block; }
+        .msg-ai { align-self: flex-start; background-color: #383838; border-bottom-left-radius: 0; }
+        .msg-user { align-self: flex-end; background-color: var(--accent-color); color: #000; border-bottom-right-radius: 0; }
+        .msg-user .msg-time { color: #333; }
+        .refresh-btn { background-color: var(--success-color); color: #000; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 15px; }
+        /* 【新增】删除按钮的样式 */
+        .delete-btn { font-size: 0.8em; color: #ff4d4f; cursor: pointer; margin-left: 10px; text-decoration: underline; background: none; border: none; padding: 0;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🌙 栞那计划</h2>
+        <ul>
+            <li><a href="/">仪表盘</a></li>
+            <li class="active"><a href="/memory">记忆管理</a></li>
+            <li><a href="/settings">人设与设置</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>记忆与历史档案</h1>
+            <div class="status-badge">SQLite 记忆库</div>
+        </header>
+
+        <button class="refresh-btn" onclick="clearAllMemory()">🔄 清空记忆</button>
+        <div class="chat-container" id="chat-box"></div>
+    </div>
+
+    <script>
+        async function loadMessages() {
+            const chatBox = document.getElementById('chat-box');
+            try {
+                const response = await fetch('/api/messages');
+                const data = await response.json();
+                chatBox.innerHTML = '';
+
+                if (data.messages.length === 0) {
+                    chatBox.innerHTML = '<div style="text-align: center; color: #888;">记忆库为空，快去和她聊聊天吧！</div>';
+                    return;
+                }
+
+                data.messages.forEach(msg => {
+                    const div = document.createElement('div');
+                    const isUser = msg.role === 'user';
+                    div.className = `chat-msg ${isUser ? 'msg-user' : 'msg-ai'}`;
+
+                    div.innerHTML = `
+                        <span class="msg-time">${isUser ? '你' : '栞那'} - ${msg.timestamp} <button class="delete-btn" onclick="deleteMsg(${msg.id})">删除</button></span>
+                        <div>${msg.content}</div>
+                    `;
+                    chatBox.appendChild(div);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (error) {
+                console.error("记忆读取失败:", error);
+            }
+        }
+
+        async function deleteMsg(id) {
+            if(confirm("确定要让ta遗忘这句话吗？")) {
+                await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+                loadMessages();
+            }
+        }
+
+        async function clearAllMemory() {
+            if(confirm("⚠️ 危险操作：这将彻底抹除所有聊天记录！\n确定要将ta重置为一张白纸吗？")) {
+                try {
+                    await fetch('/api/messages/clear_all', { method: 'DELETE' });
+                    loadMessages();
+                    alert("记忆已全部清空，系统已重置。");
+                } catch (error) {
+                    console.error("清空失败:", error);
+                    alert("清空失败，请查看终端报错。");
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadMessages);
+    </script>
+</body>
+</html>

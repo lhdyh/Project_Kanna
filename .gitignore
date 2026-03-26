@@ -1,0 +1,29 @@
+# 忽略 Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 忽略虚拟环境
+venv/
+ENV/
+env/
+.env
+
+# 忽略数据库文件 (包含重要聊天隐私数据)
+memory/*.db
+chat.db
+
+# 忽略系统日志
+system.log
+*.log
+
+# 忽略真实配置文件，只跟踪 config.example.yaml
+config/config.yaml
+config/roleplay_prompt.txt
+
+# 忽略第三方自带的 NapCatQQ，避免侵权及体积过大
+NapCat.Shell/
+
+# IDE 缓存
+.idea/
+.vscode/
